@@ -19,6 +19,20 @@ class TestOthers < Minitest::Test
     assert_equal(43, x.bar)
   end
 
+  def test_as_function_with_block_attribute
+    x = others(block: 42) { @block + 1 }
+    assert_equal(42, x.instance_variable_get(:@block))
+    assert_equal(43, x.foo)
+  end
+
+  def test_standalone_handlers_are_independent
+    x = others(block: 10, handler: 2) { |_, value, call| @block + @handler + value + call.call }
+    y = others(block: 5) { @block * 2 }
+    assert_equal(10, y.foo)
+    assert_equal(19, x.foo(3) { 4 })
+    assert_equal(10, y.foo)
+  end
+
   def test_with_named_params
     x =
       others(foo: 42) do |*args|
