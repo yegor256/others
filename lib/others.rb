@@ -88,18 +88,12 @@ module Kernel
       end
     else
       Class.new do
-        def initialize(attrs, &block)
+        def initialize(attrs)
           attrs.each { |k, v| instance_variable_set(:"@#{k}", v) }
-          @block = block
         end
-        # Handles all undefined method calls by executing the stored block.
-        #
-        # @param args [Array] Method name and arguments passed to the undefined method
-        # @raise [RuntimeError] If a block is provided to the method call
-        # @return [Object] The result of executing the stored block
-        def method_missing(*args, &block)
-          args += [block] if block_given?
-          instance_exec(*args, &@block)
+        define_method(:method_missing) do |*args, &call_block|
+          args += [call_block] if call_block
+          instance_exec(*args, &block)
         end
         # Always returns true to indicate this object responds to any method.
         #
@@ -117,7 +111,7 @@ module Kernel
         def respond_to_missing?(_mtd, _inc = false)
           true
         end
-      end.new(attrs, &block)
+      end.new(attrs)
     end
   end
 end
